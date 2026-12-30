@@ -26,9 +26,9 @@ async function initDatabase() {
     await bouquets[1].addFleur(fleurs[1], { through: { quantite: 12 } });
 
     await users[0].addLikedBouquet(bouquets[0]);
-    await Achat.create({ UserId: users[0].id, BouquetId: bouquets[1].id, dateAchat: new Date() });
+    await Achat.create({ commandeId: 'CMD-INIT-1', UserId: users[0].id, BouquetId: bouquets[1].id, dateAchat: new Date() });
 
-    console.log('Données de test Bouquets & Fleurs insérées avec succès !');
+    console.log('Données de test insérées avec succès !');
   }
 }
 

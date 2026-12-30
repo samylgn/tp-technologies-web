@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const session = require('express-session');
 const initDatabase = require('./seed');
 const { Bouquet, Fleur, User } = require('./models');
@@ -13,15 +14,15 @@ const app = express();
 const port = 5000;
 
 app.use(express.json());
+app.use(cookieParser());
 app.use(cors({ origin: 'http://localhost:3000', credentials: true }));
 app.use(session({ secret: 'cle_secrete_bouquets_tp3', resave: false, saveUninitialized: true }));
 
 app.use('/api/bouquets', bouquetRoutes);
-app.use('/fleurs', fleurRoutes); // Route demandée par l'énoncé Ex 3 Q2
+app.use('/fleurs', fleurRoutes);
 app.use('/api/fleurs', fleurRoutes);
 app.use('/api/user', userRoutes);
 
-// Route Like (/like?id=nn) protégée par JWT
 app.get('/like', requireAuth, async (req, res) => {
   const id = req.query.id;
   const bouquet = await Bouquet.findByPk(id);
@@ -43,7 +44,6 @@ app.get('/like', requireAuth, async (req, res) => {
   }
 });
 
-// Routes Backoffice (Session + Persistence BDD pour reprise après reconnexion)
 app.get('/api/backoffice/draft', requireAuth, async (req, res) => {
   const draft = await Bouquet.findOne({
     where: { CreatorId: req.user.id, estFinalise: false },

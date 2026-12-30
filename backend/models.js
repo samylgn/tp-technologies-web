@@ -21,30 +21,29 @@ const User = sequelize.define('User', {
   login: { type: DataTypes.STRING, allowNull: false, unique: true },
   password: { type: DataTypes.STRING, allowNull: false },
   nomComplet: { type: DataTypes.STRING, allowNull: false },
-  role: { type: DataTypes.STRING, defaultValue: 'client' } // 'client' ou 'employe'
+  role: { type: DataTypes.STRING, defaultValue: 'client' }
 });
 
-// Association 1 : Bouquet <-> Fleur avec quantité
 const BouquetFleur = sequelize.define('BouquetFleur', {
   quantite: { type: DataTypes.INTEGER, defaultValue: 1 }
 });
 Bouquet.belongsToMany(Fleur, { through: BouquetFleur });
 Fleur.belongsToMany(Bouquet, { through: BouquetFleur });
 
-// Association 2 : Likes (User <-> Bouquet)
 User.belongsToMany(Bouquet, { through: 'Likes', as: 'LikedBouquets' });
 Bouquet.belongsToMany(User, { through: 'Likes', as: 'Likers' });
 
-// Association 3 : Créateur du bouquet (Employé)
 User.hasMany(Bouquet, { as: 'CreatedBouquets' });
 Bouquet.belongsTo(User, { as: 'Creator' });
 
-// Association 4 : Achats datés (User <-> Bouquet)
 const Achat = sequelize.define('Achat', {
   id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
+  commandeId: { type: DataTypes.STRING, allowNull: false },
   dateAchat: { type: DataTypes.DATE, defaultValue: DataTypes.NOW }
 });
-User.belongsToMany(Bouquet, { through: { model: Achat, unique: false }, as: 'PurchasedBouquets' });
-Bouquet.belongsToMany(User, { through: { model: Achat, unique: false }, as: 'Buyers' });
+Achat.belongsTo(User);
+Achat.belongsTo(Bouquet);
+User.hasMany(Achat);
+Bouquet.hasMany(Achat);
 
 module.exports = { sequelize, Bouquet, Fleur, User, BouquetFleur, Achat };
